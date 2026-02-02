@@ -1,0 +1,10 @@
+<p>Cart</p>
+
+<ul>
+  @for (CartItem of cartItems; track CartItem.id) {
+    <li class="bg-white p-4 rounded-lg shadow">
+      <strong>{{ CartItem.title }}</strong>
+      <p>{{ CartItem.description }}</p>
+    </li>
+  }
+</ul>
