@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "title": "Angular débutant",
+    "description": "Bases Angular",
+    "category": "Web",
+    "price": 49,
+    "quantity": 10
+
+  },
+  {
+    "id": 2,
+    "title": "TypeScript avancé",
+    "description": "Types, generics",
+    "category": "Web",
+    "price": 79,
+    "quantity": 8
+
+  },
+  {
+    "id": 3,
+    "title": "Python data",
+    "description": "Pandas, analyse",
+    "category": "Data",
+    "price": 99,
+    "quantity": 5
+
+  }
+]
