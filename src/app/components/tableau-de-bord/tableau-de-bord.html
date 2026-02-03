@@ -1,0 +1,40 @@
+<div class="p-6">
+  <h1 class="text-2xl font-bold mb-4">Tableau de bord admin</h1>
+
+  @if (errorMessage()) {
+  <p class="text-red-600">{{ errorMessage() }}</p>
+  }
+
+  <a routerLink="/" class="underline text-blue-600 hover:text-blue-800 transition-colors">Retour au site</a>
+
+  <div class="mt-6 flex gap-2">
+    <a routerLink="/admin/trainings/new" class="px-3 py-2 bg-black text-white rounded">
+      Ajouter une formation
+    </a>
+  </div>
+
+  <div class="mt-6">
+    <h2 class="text-xl font-semibold mb-2">Formations</h2>
+
+    @for (t of trainings(); track t.id) {
+    <div class="p-3 border rounded mb-2">
+      <div class="font-semibold">{{ t.title }}</div>
+      <div class="text-sm text-gray-600">
+        {{ t.category }} • {{ t.price }}€ • Stock: {{ t.quantity }}
+      </div>
+      <div class="text-sm text-gray-500 mt-1">
+        {{ t.description }}
+      </div>
+
+      <div class="mt-2 flex gap-2">
+        <a [routerLink]="['/admin/trainings', t.id, 'edit']" class="underline text-blue-600">
+          Modifier
+        </a>
+        <button (click)="deleteTraining(t.id)" class="text-red-600 underline">
+          Supprimer
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+</div>
