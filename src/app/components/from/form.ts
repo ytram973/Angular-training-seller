@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CartService } from '../../services/cart.js';
 import { Router } from '@angular/router';
@@ -10,20 +10,21 @@ import { TrainingService, Training } from '../../services/training.js';
   templateUrl: './form.html',
   styleUrls: ['./form.css'],
 })
-export class FormListComponent implements OnInit {
+export class FormListComponent {
+  trainings = signal<Training[]>([]);
+  
+  private cartService = inject(CartService);
+  private router = inject(Router);
+  private trainingService = inject(TrainingService);
 
-  trainings: Training[] = [];
+  constructor() {
+    this.loadTrainings();
+  }
 
-  constructor(
-    private cartService: CartService,
-    private router: Router,
-    private trainingService: TrainingService
-  ) {}
-
-  ngOnInit(): void {
+  loadTrainings() {
     this.trainingService
       .getAll()
-      .subscribe(data => this.trainings = data);
+      .subscribe(data => this.trainings.set(data));
   }
 
   onAddToCart(training: Training) {
@@ -31,6 +32,6 @@ export class FormListComponent implements OnInit {
   }
 
   goToCart() {
-    this.router.navigateByUrl('cart');
+    this.router.navigateByUrl('/cart');
   }
 }

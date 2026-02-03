@@ -8,12 +8,21 @@
             </h1>
             <ul class="flex gap-4">
                 <li>
-                    <button type="button" routerLink="/signIn" class="px-4 py-2 text-gray-700 hover:text-blue-600 transition font-medium">
+                    <button *ngIf="isAdmin" type="button" (click)="goToAdmin()"
+                        class="px-4 py-2 bg-black text-white rounded hover:opacity-90 transition font-medium">
+                        Admin
+                    </button>
+
+                </li>
+                <li>
+                    <button type="button" routerLink="/signIn"
+                        class="px-4 py-2 text-gray-700 hover:text-blue-600 transition font-medium">
                         sign in
                     </button>
                 </li>
                 <li>
-                    <button type="button" routerLink="/signUp" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition font-medium">
+                    <button type="button" routerLink="/signUp"
+                        class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition font-medium">
                         sign up
                     </button>
                 </li>

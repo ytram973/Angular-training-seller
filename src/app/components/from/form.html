@@ -6,7 +6,7 @@
   </div>
 
   <ul class="space-y-4">
-    @for (form of trainings; track form.id) {
+    @for (form of trainings(); track form.id) {
     <li class="bg-white p-4 rounded-lg shadow hover:shadow-md transition-shadow">
       <strong class="text-lg text-gray-900">{{ form.title }}</strong><br />
       <strong class="text-lg text-gray-900">{{ form.price }}€</strong><br />
