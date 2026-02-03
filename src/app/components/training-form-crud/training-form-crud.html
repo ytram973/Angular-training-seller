@@ -1,0 +1,93 @@
+<div class="p-6 max-w-2xl mx-auto">
+  <h1 class="text-2xl font-bold mb-4">
+    {{ isEditMode ? 'Modifier' : 'Ajouter' }} une formation
+  </h1>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
+    <div>
+      <label class="block text-sm font-medium mb-1">Titre</label>
+      <input
+        type="text"
+        formControlName="title"
+        class="w-full border rounded px-3 py-2"
+        [class.border-red-500]="form.get('title')?.invalid && form.get('title')?.touched"
+      />
+      <p *ngIf="form.get('title')?.invalid && form.get('title')?.touched" 
+         class="text-red-600 text-sm mt-1">
+        Le titre est requis
+      </p>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium mb-1">Description</label>
+      <textarea
+        formControlName="description"
+        class="w-full border rounded px-3 py-2"
+        rows="3"
+        [class.border-red-500]="form.get('description')?.invalid && form.get('description')?.touched"
+      ></textarea>
+      <p *ngIf="form.get('description')?.invalid && form.get('description')?.touched" 
+         class="text-red-600 text-sm mt-1">
+        La description est requise
+      </p>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium mb-1">Catégorie</label>
+      <input
+        type="text"
+        formControlName="category"
+        class="w-full border rounded px-3 py-2"
+        [class.border-red-500]="form.get('category')?.invalid && form.get('category')?.touched"
+      />
+      <p *ngIf="form.get('category')?.invalid && form.get('category')?.touched" 
+         class="text-red-600 text-sm mt-1">
+        La catégorie est requise
+      </p>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium mb-1">Prix (€)</label>
+      <input
+        type="number"
+        formControlName="price"
+        class="w-full border rounded px-3 py-2"
+        [class.border-red-500]="form.get('price')?.invalid && form.get('price')?.touched"
+      />
+      <p *ngIf="form.get('price')?.invalid && form.get('price')?.touched" 
+         class="text-red-600 text-sm mt-1">
+        Le prix doit être positif
+      </p>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium mb-1">Quantité</label>
+      <input
+        type="number"
+        formControlName="quantity"
+        class="w-full border rounded px-3 py-2"
+        [class.border-red-500]="form.get('quantity')?.invalid && form.get('quantity')?.touched"
+      />
+      <p *ngIf="form.get('quantity')?.invalid && form.get('quantity')?.touched" 
+         class="text-red-600 text-sm mt-1">
+        La quantité doit être positive
+      </p>
+    </div>
+
+    <p *ngIf="errorMessage" class="text-red-600">{{ errorMessage }}</p>
+
+    <div class="flex gap-3">
+      <button
+        type="submit"
+        [disabled]="form.invalid || isSubmitting"
+        class="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 disabled:bg-gray-400"
+      >
+        {{ isSubmitting ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+      
+      <a routerLink="/admin" class="px-4 py-2 border rounded hover:bg-gray-50 inline-flex items-center justify-center">
+        Annuler
+      </a>
+    </div>
+  </form>
+</div>
