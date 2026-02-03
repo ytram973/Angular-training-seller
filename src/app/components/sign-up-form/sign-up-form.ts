@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 
 @Component({
@@ -21,11 +22,10 @@ export class SignUpForm {
   loading = false;
   errorMessage = '';
 
-  constructor(private authService: AuthService) {}
+  constructor(private auth: AuthService, private router: Router) {}
 
   onSaveCustomer(form: NgForm) {
     this.errorMessage = '';
-
     if (form.invalid) return;
 
     if (this.model.password !== this.model.confirmPassword) {
@@ -35,18 +35,16 @@ export class SignUpForm {
 
     this.loading = true;
 
-    const payload = {
+    this.auth.signup({
       firstName: this.model.firstName,
       lastName: this.model.lastName,
       email: this.model.email,
       password: this.model.password,
-    };
-
-    this.authService.signup(payload).subscribe({
-      next: (user) => {
-        console.log('User created:', user);
+    }).subscribe({
+      next: () => {
         this.loading = false;
         form.resetForm();
+        this.router.navigateByUrl('/signIn');
       },
       error: () => {
         this.loading = false;
