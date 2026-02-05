@@ -2,6 +2,7 @@ import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, map } from 'rxjs';
+import bcrypt from 'bcryptjs';
 
 export type Role = 'USER' | 'ADMIN';
 
@@ -10,11 +11,11 @@ export interface User {
   firstName: string;
   lastName: string;
   email: string;
-  password: string; 
+  passwordHash: string;
   role: Role;
 }
 
-export type CurrentUser = Omit<User, 'password'>;
+export type CurrentUser = Omit<User, 'passwordHash'>;
 
 export interface SignupPayload {
   firstName: string;
@@ -35,8 +36,7 @@ export class AuthService {
   private isBrowser: boolean;
 
   private currentUserSubject: BehaviorSubject<CurrentUser | null>;
-
-  currentUser$ = new BehaviorSubject<CurrentUser | null>(null).asObservable();
+  currentUser$: Observable<CurrentUser | null>;
 
   constructor(
     private http: HttpClient,
@@ -68,27 +68,41 @@ export class AuthService {
     this.currentUserSubject.next(user);
   }
 
+  
   signup(payload: SignupPayload): Observable<CurrentUser> {
-    const finalPayload: Omit<User, 'id'> = { ...payload, role: 'USER' };
+    const salt = bcrypt.genSaltSync(10);
+    const passwordHash = bcrypt.hashSync(payload.password, salt);
+
+    const finalPayload: Omit<User, 'id'> = {
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+      email: payload.email,
+      passwordHash,
+      role: 'USER',
+    };
 
     return this.http.post<User>(this.baseUrl, finalPayload).pipe(
       map((created) => {
-        const { password, ...safe } = created;
+        const { passwordHash, ...safe } = created;
         return safe;
       })
     );
   }
 
+ 
   signin(payload: SigninPayload): Observable<CurrentUser> {
-    const url =
-      `${this.baseUrl}?email=${encodeURIComponent(payload.email)}` +
-      `&password=${encodeURIComponent(payload.password)}`;
+    const url = `${this.baseUrl}?email=${encodeURIComponent(payload.email)}`;
 
     return this.http.get<User[]>(url).pipe(
       map((users) => {
         if (!users.length) throw new Error('INVALID_CREDENTIALS');
 
-        const { password, ...safeUser } = users[0];
+        const user = users[0];
+        const ok = bcrypt.compareSync(payload.password, user.passwordHash);
+
+        if (!ok) throw new Error('INVALID_CREDENTIALS');
+
+        const { passwordHash, ...safeUser } = user;
         this.setCurrentUser(safeUser);
         return safeUser;
       })
