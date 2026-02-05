@@ -7,7 +7,7 @@ import bcrypt from 'bcryptjs';
 export type Role = 'USER' | 'ADMIN';
 
 export interface User {
-  id: number;
+  id: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -41,6 +41,7 @@ export class AuthService {
   constructor(
     private http: HttpClient,
     @Inject(PLATFORM_ID) platformId: object
+    
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
 
@@ -50,23 +51,22 @@ export class AuthService {
   }
 
   private readFromStorage(): CurrentUser | null {
-    if (!this.isBrowser) return null;
-
-    try {
-      const raw = window.localStorage.getItem(this.storageKey);
-      return raw ? (JSON.parse(raw) as CurrentUser) : null;
-    } catch {
-      return null;
-    }
+  if (!this.isBrowser) return null;
+  try {
+    const raw = window.sessionStorage.getItem(this.storageKey);
+    return raw ? (JSON.parse(raw) as CurrentUser) : null;
+  } catch {
+    return null;
   }
+}
 
-  private setCurrentUser(user: CurrentUser | null) {
-    if (this.isBrowser) {
-      if (user) window.localStorage.setItem(this.storageKey, JSON.stringify(user));
-      else window.localStorage.removeItem(this.storageKey);
-    }
-    this.currentUserSubject.next(user);
+private setCurrentUser(user: CurrentUser | null) {
+  if (this.isBrowser) {
+    if (user) window.sessionStorage.setItem(this.storageKey, JSON.stringify(user));
+    else window.sessionStorage.removeItem(this.storageKey);
   }
+  this.currentUserSubject.next(user);
+}
 
   
   signup(payload: SignupPayload): Observable<CurrentUser> {
@@ -109,9 +109,19 @@ export class AuthService {
     );
   }
 
-  logout(): void {
-    this.setCurrentUser(null);
+logout(): void {
+  // Supprimer tous les paniers du sessionStorage
+  if (this.isBrowser) {
+    const keys = Object.keys(window.sessionStorage);
+    keys.forEach(key => {
+      if (key.startsWith('cart_')) {
+        window.sessionStorage.removeItem(key);
+      }
+    });
   }
+  
+  this.setCurrentUser(null);
+}
 
   getCurrentUser(): CurrentUser | null {
     return this.currentUserSubject.value;
