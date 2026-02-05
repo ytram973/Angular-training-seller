@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Training {
-  id: number;
+  id: string;
   title: string;
   description: string;
   category: string;
@@ -16,24 +16,30 @@ export class TrainingService {
   private baseUrl = 'http://localhost:3000/trainings';
 
   constructor(private http: HttpClient) {}
-
+  private generateId(): string {
+    return Math.random().toString(36).substring(2, 6);
+  }
   getAll(): Observable<Training[]> {
     return this.http.get<Training[]>(this.baseUrl);
   }
 
-  getById(id: number): Observable<Training> {
+  getById(id: string): Observable<Training> {
     return this.http.get<Training>(`${this.baseUrl}/${id}`);
   }
 
   create(payload: Omit<Training, 'id'>): Observable<Training> {
-    return this.http.post<Training>(this.baseUrl, payload);
+    const newTraining = { 
+      ...payload, 
+      id: this.generateId() 
+    };
+    return this.http.post<Training>(this.baseUrl, newTraining);
   }
 
-  update(id: number, payload: Omit<Training, 'id'>): Observable<Training> {
+  update(id: string, payload: Omit<Training, 'id'>): Observable<Training> {
     return this.http.put<Training>(`${this.baseUrl}/${id}`, payload);
   }
 
-  delete(id: number): Observable<void> {
+  delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 }

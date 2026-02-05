@@ -18,13 +18,18 @@ export class TableauDeBord {
   private auth = inject(AuthService);
 
   constructor() {
-    if (!this.auth.isAdmin()) {
-      this.errorMessage.set('Accès refusé.');
-      return;
-    }
-
-    this.loadTrainings();
+  console.log('🎯 TableauDeBord constructor:', {
+    isAdmin: this.auth.isAdmin(),
+    currentUser: this.auth.getCurrentUser()
+  });
+  
+  if (!this.auth.isAdmin()) {
+    this.errorMessage.set('Accès refusé.');
+    return;
   }
+
+  this.loadTrainings();
+}
 
   loadTrainings() {
     this.trainingService.getAll().subscribe({
@@ -33,7 +38,7 @@ export class TableauDeBord {
     });
   }
 
-  deleteTraining(id: number) {
+  deleteTraining(id: string) {
     if (!this.auth.isAdmin()) return;
 
     if (!confirm('Supprimer cette formation ?')) return;
