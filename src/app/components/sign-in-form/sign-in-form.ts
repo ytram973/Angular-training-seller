@@ -17,24 +17,29 @@ export class SignInForm {
   constructor(private auth: AuthService, private router: Router) {}
 
   onSubmit(form: NgForm) {
-    this.errorMessage = '';
-    if (form.invalid) return;
+  this.errorMessage = '';
+  if (form.invalid) return;
 
-    this.loading = true;
+  this.loading = true;
 
-    this.auth.signin(this.model).subscribe({
-      next: () => {
-        console.log('User signed in');
-        this.loading = false;
-        this.router.navigateByUrl('/');
-      },
-      error: (err) => {
-        this.loading = false;
-        this.errorMessage =
-          err?.message === 'INVALID_CREDENTIALS'
-            ? 'Email ou mot de passe incorrect.'
-            : 'Erreur serveur.';
-      },
-    });
-  }
+  const payload = {
+    email: this.model.email.trim().toLowerCase(),
+    password: this.model.password,
+  };
+
+  this.auth.signin(payload).subscribe({
+    next: () => {
+      this.loading = false;
+      this.router.navigateByUrl('/');
+    },
+    error: (err) => {
+      this.loading = false;
+      this.errorMessage =
+        err?.message === 'INVALID_CREDENTIALS'
+          ? 'Email ou mot de passe incorrect.'
+          : 'Erreur serveur.';
+    },
+  });
+}
+
 }

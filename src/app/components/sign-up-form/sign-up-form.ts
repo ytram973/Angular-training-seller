@@ -28,28 +28,37 @@ export class SignUpForm {
     this.errorMessage = '';
     if (form.invalid) return;
 
+    const email = this.model.email.trim().toLowerCase();
+
     if (this.model.password !== this.model.confirmPassword) {
       this.errorMessage = 'Les mots de passe ne correspondent pas.';
       return;
     }
 
+    if (this.model.password.length < 8) {
+      this.errorMessage = 'Mot de passe trop court (8 caractères minimum).';
+      return;
+    }
+
     this.loading = true;
 
-    this.auth.signup({
-      firstName: this.model.firstName,
-      lastName: this.model.lastName,
-      email: this.model.email,
-      password: this.model.password,
-    }).subscribe({
-      next: () => {
-        this.loading = false;
-        form.resetForm();
-        this.router.navigateByUrl('/signIn');
-      },
-      error: () => {
-        this.loading = false;
-        this.errorMessage = 'Erreur lors de la création du compte.';
-      },
-    });
+    this.auth
+      .signup({
+        firstName: this.model.firstName.trim(),
+        lastName: this.model.lastName.trim(),
+        email,
+        password: this.model.password,
+      })
+      .subscribe({
+        next: () => {
+          this.loading = false;
+          form.resetForm();
+          this.router.navigateByUrl('/signIn');
+        },
+        error: () => {
+          this.loading = false;
+          this.errorMessage = 'Erreur lors de la création du compte.';
+        },
+      });
   }
 }
