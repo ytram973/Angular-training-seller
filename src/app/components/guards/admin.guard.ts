@@ -4,29 +4,44 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { map, take } from 'rxjs/operators';
 
+/**
+ * Garde d'administration pour protéger les routes réservées aux administrateurs
+ * Vérifie si l'utilisateur est connecté ET possède le rôle 'ADMIN'
+ */
 export const adminGuard: CanActivateFn = (route, state) => {
-  const platformId = inject(PLATFORM_ID);
-  const auth = inject(AuthService);
-  const router = inject(Router);
+  // Injection des dépendances nécessaires
+  const platformId = inject(PLATFORM_ID);        // Identifiant de la plateforme (browser, server)
+  const auth = inject(AuthService);             // Service d'authentification
+  const router = inject(Router);                // Router pour la navigation
 
+  // Vérification si on est côté client (browser) ou serveur (SSR)
+  // En SSR (Server-Side Rendering), on saute la vérification
   if (!isPlatformBrowser(platformId)) {
-    return true;
+    return true; // Autorise l'accès pendant le rendu côté serveur
   }
 
+  // Côté client : vérification des droits administrateur
   return auth.currentUser$.pipe(
-    take(1),
+    take(1), // Prend seulement la première émission et se désabonne
     map(user => {
+      // Cas 1 : Utilisateur non connecté
       if (!user) {
-        router.navigate(['/signIn'], { queryParams: { redirectTo: state.url } });
-        return false;
+        // Redirection vers la page de connexion avec conservation de l'URL demandée
+        router.navigate(['/signIn'], { 
+          queryParams: { redirectTo: state.url } 
+        });
+        return false; // Bloque l'accès à la route
       }
 
+      // Cas 2 : Utilisateur connecté avec rôle ADMIN
       if (user.role === 'ADMIN') {
-        return true;
+        return true; // Autorise l'accès à la route
       }
 
+      // Cas 3 : Utilisateur connecté mais sans rôle ADMIN
+      // Redirection vers la page d'accueil (ou une page "accès refusé")
       router.navigateByUrl('/');
-      return false;
+      return false; // Bloque l'accès à la route
     })
   );
 };
